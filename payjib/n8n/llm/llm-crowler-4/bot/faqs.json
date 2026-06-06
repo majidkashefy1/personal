@@ -1,0 +1,14 @@
+[
+  {
+    "question": "How do I transfer money?",
+    "answer": "Go to the transfer page, enter recipient details and confirm."
+  },
+  {
+    "question": "What are your fees?",
+    "answer": "We charge a 1% service fee per transaction."
+  },
+  {
+    "question": "Is Payjib safe?",
+    "answer": "Yes! We use bank-grade encryption and comply with regulations."
+  }
+]

@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  bot:
+    build: ./bot
+    container_name: telegram-faq-bot
+    restart: always
+    depends_on:
+      - qdrant
+    environment:
+#      TELEGRAM_TOKEN: "${TELEGRAM_TOKEN}"
+      TELEGRAM_TOKEN: "8348469949:AAFVe9C0N9obwLmLJjz1J2Me4wNHVvu8oE0"
+      QDRANT_HOST: "qdrant"
+      QDRANT_PORT: "6333"
+    volumes:
+      - ./bot:/app
+
+  qdrant:
+    image: qdrant/qdrant:v1.8.2
+    container_name: qdrant
+    restart: always
+    ports:
+      - "6333:6333"   # REST API
+      - "6334:6334"   # gRPC
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+volumes:
+  qdrant_storage:

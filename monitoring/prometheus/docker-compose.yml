@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  # --- Web servers ---
+  server1:
+    image: nginx:alpine
+    container_name: server1
+    command: /bin/sh -c "echo '<h1>Server 1</h1>' > /usr/share/nginx/html/index.html && nginx -g 'daemon off;'"
+    expose:
+      - "80"
+
+  server2:
+    image: nginx:alpine
+    container_name: server2
+    command: /bin/sh -c "echo '<h1>Server 2</h1>' > /usr/share/nginx/html/index.html && nginx -g 'daemon off;'"
+    expose:
+      - "80"
+
+  server3:
+    image: nginx:alpine
+    container_name: server3
+    command: /bin/sh -c "echo '<h1>Server 3</h1>' > /usr/share/nginx/html/index.html && nginx -g 'daemon off;'"
+    expose:
+      - "80"
+
+  # --- Load Balancer ---
+  nginx-lb:
+    image: nginx:alpine
+    container_name: nginx-lb
+    depends_on:
+      - server1
+      - server2
+      - server3
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+
+  # --- Monitoring: Node Exporter (for host metrics) ---
+  node-exporter:
+    image: prom/node-exporter
+    container_name: node-exporter
+    expose:
+      - "9100"
+
+  # --- Prometheus ---
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    depends_on:
+      - node-exporter
+      - nginx-lb
+      - server1
+      - server2
+      - server3
+
+  # --- Grafana ---
+  # admin:admin
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus

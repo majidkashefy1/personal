@@ -1,0 +1,5 @@
+python-telegram-bot==20.3
+qdrant-client==1.8.2
+sentence-transformers==2.2.2
+requests
+beautifulsoup4

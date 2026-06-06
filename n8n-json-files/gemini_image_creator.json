@@ -1,0 +1,74 @@
+{
+  "name": "Stable Diffusion XL - Image Generation",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.stability.ai/v2beta/stable-image/generate/sd3",
+        "responseFormat": "json",
+        "jsonParameters": true,
+        "options": {},
+        "headers": {
+          "Authorization": "Bearer sk-CLjlhE2yuG2aPTD2rzLV5t326fKpa7dbLtvhmEOvR93fHGps",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "prompt": "A cozy winter cabin at dusk, warm window light, snow falling, ultra realistic, 4k",
+          "output_format": "png",
+          "mode": "text-to-image",
+          "aspect_ratio": "1:1"
+        }
+      },
+      "id": "HTTP_Request_Node",
+      "name": "HTTP Request - Stability AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const base64Data = $json.image_base64;\nif (!base64Data) {\n  throw new Error('No image data found in API response');\n}\nreturn [{\n  json: {},\n  binary: {\n    data: {\n      data: Buffer.from(base64Data, 'base64'),\n      mimeType: 'image/png',\n      fileName: 'sdxl.png'\n    }\n  }\n}];"
+      },
+      "id": "Function_to_Binary",
+      "name": "Extract & Convert to Binary",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "fileName": "/data/sdxl.png",
+        "binaryPropertyName": "data"
+      },
+      "id": "Write_File_Node",
+      "name": "Write Binary File",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [1050, 300]
+    }
+  ],
+  "connections": {
+    "HTTP Request - Stability AI": {
+      "main": [
+        [
+          {
+            "node": "Extract & Convert to Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract & Convert to Binary": {
+      "main": [
+        [
+          {
+            "node": "Write Binary File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  ]
+}
